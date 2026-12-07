@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key><string>FRB Companion</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>FRB uses Bluetooth to discover nearby devices for owner-authorized repair diagnostics.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>FRB discovers repair bridges that explicitly advertise their service on your local network.</string>
+    <key>NSBonjourServices</key>
+    <array><string>_frb._tcp</string></array>
+</dict>
+</plist>
