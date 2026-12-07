@@ -24,7 +24,8 @@ python -m flask --app api.index run --port 5000
 2. Set the project root to the repository root.
 3. Build command: `npm run build`
 4. Output directory: `dist`
-5. Apply `migrations/001_initial.sql` to your Neon database using the Neon SQL Editor before enabling production mode.\n7. Add environment variables:
+5. Apply `migrations/001_initial.sql` to your Neon database using the Neon SQL Editor before enabling production mode.
+6. Add environment variables:
    - `DATABASE_URL`: PostgreSQL connection string (Neon recommended)
    - `JWT_SECRET_KEY`: long random secret
    - `APP_ENV`: `production`
