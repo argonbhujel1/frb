@@ -35,6 +35,11 @@ export default function App() {
   const [nearbyBluetooth, setNearbyBluetooth] = useState([]);
   const [bluetoothStatus, setBluetoothStatus] = useState("Bluetooth discovery has not been started.");
   const [bluetoothBusy, setBluetoothBusy] = useState(false);
+  const [bridgeUrl, setBridgeUrl] = useState("http://127.0.0.1:8765");
+  const [bridgeToken, setBridgeToken] = useState("");
+  const [bridgeDevices, setBridgeDevices] = useState([]);
+  const [bridgeStatus, setBridgeStatus] = useState("Start the FRB bridge on this Windows 11 computer, then pair it here.");
+  const [bridgeBusy, setBridgeBusy] = useState(false);
   const bluetoothAvailable = typeof navigator !== "undefined" && "bluetooth" in navigator;
 
   useEffect(() => {
@@ -91,6 +96,49 @@ export default function App() {
       setStatus(error.name === "NotFoundError" ? "No device selected. Check the data cable and USB mode." : (error.message || "USB connection failed."));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function pairBridge() {
+    setBridgeBusy(true);
+    try {
+      const base = bridgeUrl.trim().replace(/\/$/, "");
+      const response = await fetch(base + "/devices", { headers: { Authorization: "Bearer " + bridgeToken.trim() } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Bridge pairing failed.");
+      setBridgeDevices(data.devices || []);
+      setBridgeStatus("Bridge connected. " + (data.devices?.length || 0) + " Android device(s) reported by ADB.");
+    } catch (error) {
+      setBridgeStatus((error.message || "Could not connect to the local bridge.") + " Check that the bridge is running and the URL/token are correct.");
+      setBridgeDevices([]);
+    } finally {
+      setBridgeBusy(false);
+    }
+  }
+
+  async function smartFRB() {
+    const ready = bridgeDevices.filter(item => item.state === "device");
+    if (ready.length !== 1) {
+      setBridgeStatus("Smart FRB needs exactly one ADB-authorized Android phone. Check the USB connection and approve the RSA prompt on the phone.");
+      return;
+    }
+    const accepted = window.confirm("Do Smart FRB will request a reboot into the phone's official recovery menu. This step does NOT erase data. If you later choose Wipe data/factory reset on the phone, all local data will be permanently erased and Google account verification may still be required. Continue?");
+    if (!accepted) return;
+    setBridgeBusy(true);
+    try {
+      const base = bridgeUrl.trim().replace(/\/$/, "");
+      const response = await fetch(base + "/recovery/reboot", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + bridgeToken.trim(), "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Recovery request failed.");
+      setBridgeStatus("Recovery reboot requested. Follow the phone's on-screen official recovery menu. FRB has NOT erased data. Only choose factory reset after confirming owner consent and backup status.");
+    } catch (error) {
+      setBridgeStatus(error.message || "Could not request recovery reboot.");
+    } finally {
+      setBridgeBusy(false);
     }
   }
 
@@ -167,6 +215,17 @@ export default function App() {
               </div>}
               <div className="usbactions"><button className="btn usbbtn" onClick={connect} disabled={busy || !supported}><Cable size={15}/>{busy ? "Connecting…" : "Connect Android via USB"}</button><button className="refreshbtn" onClick={refresh}><RefreshCw size={14}/> Refresh</button></div>
               <p className="usbmessage">{status}</p>
+              <div className="smartfrb">
+                <div className="smartfrb-title"><div><b>Smart FRB · Windows 11 bridge</b><small>Pair the local bridge to identify ADB-authorized Android phones and request official recovery mode.</small></div><span>LOCAL</span></div>
+                <label>Bridge address<input value={bridgeUrl} onChange={event => setBridgeUrl(event.target.value)} placeholder="http://127.0.0.1:8765" /></label>
+                <label>Private pairing token<input value={bridgeToken} onChange={event => setBridgeToken(event.target.value)} placeholder="Paste token printed by Start-FRB.ps1" type="password" /></label>
+                <div className="usbactions"><button className="btn usbbtn" onClick={pairBridge} disabled={bridgeBusy || !bridgeToken.trim()}><Cable size={15}/>{bridgeBusy ? "Connecting…" : "Pair Windows bridge"}</button></div>
+                {bridgeDevices.map((item, index) => <div className="nearby-device" key={item.serial || index}><div className="nearby-device-icon"><Smartphone size={18}/></div><div><b>{item.model || "Android device"}</b><small>ADB · {item.state} · {item.serial}</small></div><span className={item.state === "device" ? "connected-dot" : "waiting-dot"}/></div>)}
+                <button className="btn smartfrb-action" onClick={smartFRB} disabled={bridgeBusy || bridgeDevices.filter(item => item.state === "device").length !== 1}> <ShieldCheck size={16}/> {bridgeBusy ? "Working…" : "Do Smart FRB"}</button>
+                <p className="usbmessage">{bridgeStatus}</p>
+                <div className="usbnotice"><Info size={15}/><p>Do Smart FRB only requests a reboot to the manufacturer's recovery interface. It does not silently wipe the phone, unlock it, or bypass Google FRP. A factory reset must be selected manually on the phone by its owner.</p></div>
+              </div>
+
               {!supported && <p className="usbmessage">Use recent Chrome or Edge on HTTPS. WebUSB support depends on the operating system, browser, device and USB mode.</p>}
             </>}
             <div className="brandrow"><b>Initial Android targets</b><div>{BRANDS.map(brand => <span key={brand}>{brand}</span>)}</div></div>
