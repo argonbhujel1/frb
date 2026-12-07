@@ -31,6 +31,10 @@ python -m flask --app api.index run --port 5000
    - `ALLOWED_ORIGINS`: deployed frontend origin(s), comma-separated
 6. Deploy and verify `/api/health`.
 
+## USB browser connection
+
+The dashboard includes a first-phase WebUSB connection panel. It requests explicit browser permission and displays only browser-exposed USB descriptors (manufacturer/product strings and vendor/product IDs). Use a recent Chrome or Edge browser on HTTPS with a data-capable cable. Device discovery varies by model, operating system drivers, USB mode, and browser support. This is not an ADB/Fastboot bridge and does not send commands to, reset, unlock, or modify a phone. A later authorized companion/driver workflow is needed for model-specific diagnostics.
+
 ## Security and scope
 This application supports shop workflows, diagnostics and owner-authorized recovery. It does not defeat screen locks, decrypt user data, bypass FRP/account verification, or exploit device security. Forgotten credentials may require manufacturer-supported recovery or a factory reset that erases local data. Obtain proof of ownership and explicit consent before servicing.
 
