@@ -61,3 +61,15 @@ The Nearby Devices workspace explains and uses only browser capabilities that ar
 ## Windows 11 USB bridge
 
 For local Android ADB detection on Windows 11, follow [windows/README.md](windows/README.md) and start the bridge with `windows/Start-FRB.ps1`. The bridge requires Google's official Android Platform-Tools and explicit USB debugging authorization on the phone. It reports device state only; it does not perform an automatic wipe, unlock, or account-protection bypass. A factory reset must be confirmed and completed through the manufacturer's supported recovery flow.
+
+
+## Smart FRB on Windows 11
+
+1. Install Python 3 and Google's official [Android Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
+2. Add the folder containing `adb.exe` to Windows PATH.
+3. Connect an Android phone using a data-capable USB cable. Enable USB debugging only with the owner's permission and approve the computer's RSA prompt on the phone.
+4. In PowerShell, run `Set-ExecutionPolicy -Scope Process Bypass` and then `.windows\Start-FRB.ps1`.
+5. Copy the private pairing token printed in PowerShell into FRB's Smart FRB panel. Use `http://127.0.0.1:8765` as the bridge address when FRB is open on the same Windows computer.
+6. Pair the bridge and select **Do Smart FRB**. After a clear confirmation, FRB can request a reboot to the phone's official recovery interface.
+
+**Important:** The Smart FRB action does not automatically erase the phone. The owner must manually choose the official factory-reset option on the phone. This permanently erases local data and may still require the previously synced Google account after restart. FRB does not bypass screen locks, FRP, or Activation Lock.
