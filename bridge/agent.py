@@ -40,7 +40,7 @@ def connected_android_devices():
         if len(parts) < 2 or parts[1] not in ("device", "unauthorized", "offline"):
             continue
         model = next((part.split(":", 1)[1] for part in parts[2:] if part.startswith("model:")), "Android device")
-        devices.append({"model": model.replace("_", " "), "state": parts[1]})
+        devices.append({"model": model.replace("_", " "), "state": parts[1], "serial": parts[0]})
     return devices
 
 
@@ -51,14 +51,53 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.end_headers()
+
+    def _authorized(self):
+        return self.headers.get("Authorization") == f"Bearer {TOKEN}"
+
+    def do_POST(self):
+        if self.path != "/recovery/reboot":
+            return self._send(404, {"error": "Not found"})
+        if not self._authorized():
+            return self._send(401, {"error": "Pairing token required"})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            payload = json.loads(self.rfile.read(length) or b"{}")
+        except (ValueError, json.JSONDecodeError):
+            return self._send(400, {"error": "Invalid JSON"})
+        if payload.get("confirm") is not True:
+            return self._send(400, {"error": "Explicit confirmation required"})
+        devices = connected_android_devices()
+        authorized = [d for d in devices if d["state"] == "device"]
+        if len(authorized) != 1:
+            return self._send(409, {"error": "Connect exactly one ADB-authorized Android phone. No device was changed."})
+        serial = authorized[0]["serial"]
+        try:
+            result = subprocess.run(["adb", "-s", serial, "reboot", "recovery"],
+                                    capture_output=True, text=True, timeout=12, check=False)
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            return self._send(503, {"error": "ADB command failed or timed out"})
+        if result.returncode != 0:
+            return self._send(500, {"error": (result.stderr or "ADB could not request recovery reboot").strip()})
+        return self._send(200, {"ok": True, "message": "Recovery reboot requested. This does not erase data. Follow the phone manufacturer's on-device recovery menu if you choose to factory reset."})
 
     def do_GET(self):
         if self.path == "/health":
             return self._send(200, {"ok": True, "service": "FRB local bridge", "host": socket.gethostname()})
         if self.path == "/devices":
-            if self.headers.get("Authorization") != f"Bearer {TOKEN}":
+            if not self._authorized():
                 return self._send(401, {"error": "Pairing token required"})
             return self._send(200, {"bridge": socket.gethostname(), "devices": connected_android_devices(),
                                     "scope": "ADB devices explicitly connected to this workstation"})
