@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Activity, Cable, Smartphone, Usb, RefreshCw, ShieldCheck, AlertTriangle, Info } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Activity, Cable, Smartphone, Usb, RefreshCw, ShieldCheck, AlertTriangle, Info, Wifi, MonitorSmartphone, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
 const BRANDS = ["Samsung", "Xiaomi / Redmi", "Vivo", "Oppo", "Realme", "Motorola", "Tecno / Infinix"];
 
@@ -15,20 +15,34 @@ function identify(device) {
   return "Brand not identified";
 }
 
+function getPlatform() {
+  if (typeof navigator === "undefined") return "unknown";
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "desktop";
+}
+
 export default function App() {
+  const platform = useMemo(getPlatform, []);
+  const isIOS = platform === "ios";
   const [health, setHealth] = useState("Checking");
   const [supported] = useState(typeof navigator !== "undefined" && "usb" in navigator);
   const [device, setDevice] = useState(null);
-  const [status, setStatus] = useState("Connect a phone with a USB data cable.");
+  const [status, setStatus] = useState("Connect an Android phone using a USB data cable.");
   const [busy, setBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
     fetch("/api/health").then(r => setHealth(r.ok ? "Online" : "Unavailable")).catch(() => setHealth("API unavailable"));
+  }, []);
+
+  useEffect(() => {
     if (!supported) return;
     const usb = navigator.usb;
-    const onConnect = () => setStatus("USB device attached. Choose Connect to grant browser permission.");
+    const onConnect = () => setStatus("USB device attached. Select Connect to grant browser permission.");
     const onDisconnect = event => {
-      if (device && event.device === device) setDevice(null);
+      setDevice(current => event.device === current ? null : current);
       setStatus("USB device disconnected.");
     };
     usb.addEventListener("connect", onConnect);
@@ -37,27 +51,32 @@ export default function App() {
       usb.removeEventListener("connect", onConnect);
       usb.removeEventListener("disconnect", onDisconnect);
     };
-  }, [supported, device]);
+  }, [supported]);
 
   async function connect() {
     if (!supported) {
-      setStatus("WebUSB is not available. Open this site in Chrome or Edge using HTTPS.");
+      setStatus(isIOS
+        ? "iPhone Safari does not support WebUSB. Use this iPhone as the FRB dashboard/controller; connect the Android phone to a supported computer running the FRB USB bridge."
+        : "WebUSB is unavailable in this browser. Use recent Chrome or Edge on HTTPS.");
       return;
     }
     setBusy(true);
     try {
       const selected = await navigator.usb.requestDevice({ filters: [{}] });
       setDevice(selected);
-      setStatus("Browser permission granted. Only USB descriptor information is displayed.");
+      setStatus("Browser permission granted. USB descriptors are available; no phone changes have been made.");
     } catch (error) {
-      setStatus(error.name === "NotFoundError" ? "No device selected. Check the cable and USB mode." : (error.message || "USB connection failed."));
+      setStatus(error.name === "NotFoundError" ? "No device selected. Check the data cable and USB mode." : (error.message || "USB connection failed."));
     } finally {
       setBusy(false);
     }
   }
 
   async function refresh() {
-    if (!supported) return;
+    if (!supported) {
+      setStatus(isIOS ? "iPhone mode is ready. USB phone access is not supported by iOS Safari." : "USB access is unavailable in this browser.");
+      return;
+    }
     try {
       const devices = await navigator.usb.getDevices();
       setDevice(devices[0] || null);
@@ -69,37 +88,49 @@ export default function App() {
 
   return <div className="app">
     <aside className="side">
-      <div className="logo"><b>F</b><span><strong>FRB</strong><small>USB MOBILE REPAIR</small></span></div>
-      <p className="navcap">TOOLS</p>
-      <div className="navactive"><Usb size={17}/> USB connection</div>
-      <div className="navitem"><Smartphone size={17}/> Device information</div>
-      <div className="navitem"><ShieldCheck size={17}/> Safe recovery guide</div>
-      <div className="sidebottom"><ShieldCheck size={17}/><b>Authorized servicing</b><p>Only service devices with the owner's permission. Never request their PIN or account password.</p></div>
+      <div className="logo"><b>F</b><span><strong>FRB</strong><small>FIELD REPAIR BRIDGE</small></span></div>
+      <p className="navcap">WORKSPACE</p>
+      <button className={activeTab === "overview" ? "navactive" : "navitem"} onClick={() => setActiveTab("overview")}><Activity size={17}/> Overview</button>
+      <button className={activeTab === "connection" ? "navactive" : "navitem"} onClick={() => setActiveTab("connection")}><Cable size={17}/> Device connection</button>
+      <button className={activeTab === "recovery" ? "navactive" : "navitem"} onClick={() => setActiveTab("recovery")}><ShieldCheck size={17}/> Recovery guide</button>
+      <div className="sidebottom"><ShieldCheck size={17}/><b>Authorized servicing</b><p>Service only devices with the owner's permission. FRB never asks for a PIN, pattern or account password.</p></div>
     </aside>
     <main>
-      <header><span>FRB / <b>USB Repair Tool</b></span><label className="health"><i/> API {health}</label></header>
+      <header><span>FRB <b>/ {isIOS ? "iPhone workspace" : "Mobile repair workspace"}</b></span><label className="health"><i/> API {health}</label></header>
       <section className="wrap">
-        <div className="heading"><div><small>PHONE REPAIR WORKSPACE</small><h1>Connect your Android phone</h1><p>No account or login required. Connect with a USB data cable to begin.</p></div><span className="version">PUBLIC TOOL · 1.1</span></div>
-        <div className="warning"><AlertTriangle size={19}/><div><b>Important recovery notice</b><p>Factory reset can erase all local data, but it does not remove Google FRP or Apple Activation Lock. Account verification may still be required after reset.</p></div></div>
-        <section className="usbpanel">
-          <div className="usbhead"><div><small>HARDWARE BRIDGE</small><h2><Usb size={18}/> USB device connection</h2><p>Allow this browser to access the connected phone.</p></div><span className={supported ? "usb-ready" : "usb-unavailable"}>{supported ? "WEBUSB AVAILABLE" : "WEBUSB UNAVAILABLE"}</span></div>
+        <div className="heading"><div><small>FIELD REPAIR BRIDGE · MOBILE WORKSPACE</small><h1>{isIOS ? "Your repair workspace, on iPhone." : "A clearer way to diagnose phones."}</h1><p>Open FRB in your browser. No account or login required for this workspace.</p></div><span className="version">FRB · 1.2</span></div>
+
+        {isIOS && <div className="iosbanner"><div className="iosicon"><Wifi size={22}/></div><div><b>iPhone controller mode is active</b><p>Use this iPhone to open FRB, view service information and guide a repair. iOS Safari does not provide WebUSB access to a connected Android phone.</p></div></div>}
+
+        <div className="warning"><AlertTriangle size={19}/><div><b>Recovery and security notice</b><p>A factory reset erases local data but does not remove Google Factory Reset Protection (FRP) or Apple Activation Lock. The device owner may still need to verify their account.</p></div></div>
+
+        {activeTab !== "recovery" && <section className="usbpanel">
+          <div className="usbhead"><div><small>DEVICE CONNECTION</small><h2>{isIOS ? <Wifi size={18}/> : <Usb size={18}/>} {isIOS ? "iPhone wireless workspace" : "Android USB connection"}</h2><p>{isIOS ? "FRB is running in your iPhone browser." : "Connect an Android phone to this computer using a USB data cable."}</p></div><span className={isIOS ? "usb-ready" : supported ? "usb-ready" : "usb-unavailable"}>{isIOS ? "IPHONE MODE" : supported ? "WEBUSB AVAILABLE" : "WEBUSB UNAVAILABLE"}</span></div>
           <div className="usbbody">
-            <div className="usbstatus"><div className="usbicon"><Smartphone size={25}/></div><div><b>{device ? (device.productName || "USB device connected") : "No phone selected"}</b><small>{device ? identify(device) : status}</small></div><span className={device ? "connected-dot" : "waiting-dot"}/></div>
-            {device && <div className="usbdetails">
-              <span>Brand estimate<b>{identify(device)}</b></span>
-              <span>Manufacturer<b>{device.manufacturerName || "Not exposed"}</b></span>
-              <span>Vendor ID<b>0x{device.vendorId.toString(16).padStart(4, "0")}</b></span>
-              <span>Product ID<b>0x{device.productId.toString(16).padStart(4, "0")}</b></span>
-            </div>}
-            <div className="usbactions"><button className="btn usbbtn" onClick={connect} disabled={busy || !supported}><Cable size={15}/>{busy ? "Connecting…" : "Connect phone via USB"}</button><button className="refreshbtn" onClick={refresh}><RefreshCw size={14}/> Refresh</button></div>
-            <p className="usbmessage">{status}</p>
-            {!supported && <p className="usbmessage">Use a recent Chrome or Edge browser on HTTPS. WebUSB is not supported in every browser or operating system.</p>}
-            <div className="brandrow"><b>Initial target brands</b><div>{BRANDS.map(brand => <span key={brand}>{brand}</span>)}</div></div>
-            <div className="usbnotice"><Info size={15}/><p>This first phase reads browser-exposed USB descriptors only. It does not run ADB/Fastboot commands or modify a phone. Model-specific diagnostics and manufacturer-authorized reset workflows require separate compatibility work. A USB cable alone cannot guarantee detection.</p></div>
+            {isIOS ? <div className="ios-workspace">
+              <div className="ios-device"><Smartphone size={28}/><div><b>iPhone detected as browser device</b><small>FRB dashboard is ready on this device</small></div><CheckCircle2 size={18}/></div>
+              <div className="ios-grid"><span>Workspace<b>Ready</b></span><span>Browser<b>Safari / iOS</b></span><span>Connection<b>Web session</b></span></div>
+              <p className="usbmessage">To inspect an Android phone, connect that phone by USB to a supported Windows/Linux computer running a local FRB bridge. This iPhone can remain open as your control dashboard.</p>
+            </div> : <>
+              <div className="usbstatus"><div className="usbicon"><Smartphone size={25}/></div><div><b>{device ? (device.productName || "USB device connected") : "No Android phone selected"}</b><small>{device ? identify(device) : status}</small></div><span className={device ? "connected-dot" : "waiting-dot"}/></div>
+              {device && <div className="usbdetails">
+                <span>Brand estimate<b>{identify(device)}</b></span>
+                <span>Manufacturer<b>{device.manufacturerName || "Not exposed"}</b></span>
+                <span>Vendor ID<b>0x{device.vendorId.toString(16).padStart(4, "0")}</b></span>
+                <span>Product ID<b>0x{device.productId.toString(16).padStart(4, "0")}</b></span>
+              </div>}
+              <div className="usbactions"><button className="btn usbbtn" onClick={connect} disabled={busy || !supported}><Cable size={15}/>{busy ? "Connecting…" : "Connect Android via USB"}</button><button className="refreshbtn" onClick={refresh}><RefreshCw size={14}/> Refresh</button></div>
+              <p className="usbmessage">{status}</p>
+              {!supported && <p className="usbmessage">Use recent Chrome or Edge on HTTPS. WebUSB support depends on the operating system, browser, device and USB mode.</p>}
+            </>}
+            <div className="brandrow"><b>Initial Android targets</b><div>{BRANDS.map(brand => <span key={brand}>{brand}</span>)}</div></div>
+            <div className="usbnotice"><Info size={15}/><p>USB browser access currently reads device descriptors only. It does not execute ADB/Fastboot commands, reset or unlock a phone. Model-specific diagnostics need a compatible local bridge and manufacturer-supported service workflow.</p></div>
           </div>
-        </section>
-        <div className="panel guide"><div className="paneltitle"><div><h2>Before connecting</h2><p>Quick checklist for reliable detection</p></div></div><ul><li>Use a USB cable that supports data, not charging only.</li><li>Unlock the phone normally if possible and choose File Transfer (MTP) when prompted.</li><li>Use Chrome or Edge on the deployed HTTPS website.</li><li>Some recovery/bootloader modes are not visible through WebUSB.</li></ul></div>
-        <footer>FRB · MOBILE REPAIR TOOLS</footer>
+        </section>}
+
+        {activeTab === "recovery" ? <div className="panel guide"><div className="paneltitle"><div><h2>Safe recovery guide</h2><p>Owner-authorized recovery only</p></div></div><ul><li>Confirm device ownership and obtain explicit permission before servicing.</li><li>Back up data where possible. A factory reset permanently erases local user data.</li><li>Use the manufacturer's official recovery instructions for the exact model.</li><li>After reset, the previously synced Google account may be required by FRP.</li><li>Never attempt to bypass screen security, FRP or Activation Lock.</li></ul></div> : <div className="panel guide"><div className="paneltitle"><div><h2>Getting started</h2><p>{isIOS ? "Using iPhone as your FRB control screen" : "Prepare an Android phone for USB diagnostics"}</p></div></div><ul>{isIOS ? <><li>Keep this FRB page open in Safari as your repair dashboard.</li><li>For Android diagnostics, connect the Android phone to a Windows or Linux computer.</li><li>Run a compatible FRB local bridge on that computer and connect it to the same network.</li><li>Use only owner-authorized diagnostics and official recovery options.</li></> : <><li>Use a USB cable that supports data, not charging only.</li><li>Use Chrome or Edge on HTTPS and approve the browser's USB permission prompt.</li><li>Some recovery and bootloader modes are not exposed through WebUSB.</li><li>For deeper diagnostics, a separate local USB bridge and compatible drivers may be required.</li></>}</ul></div>}
+
+        <footer>FRB · FIELD REPAIR BRIDGE · OWNER-AUTHORIZED SERVICE</footer>
       </section>
     </main>
   </div>;
