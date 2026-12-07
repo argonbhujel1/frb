@@ -24,7 +24,7 @@ python -m flask --app api.index run --port 5000
 2. Set the project root to the repository root.
 3. Build command: `npm run build`
 4. Output directory: `dist`
-5. Add environment variables:
+5. Apply `migrations/001_initial.sql` to your Neon database using the Neon SQL Editor before enabling production mode.\n6. Add environment variables:
    - `DATABASE_URL`: PostgreSQL connection string (Neon recommended)
    - `JWT_SECRET_KEY`: long random secret
    - `APP_ENV`: `production`
@@ -35,4 +35,4 @@ python -m flask --app api.index run --port 5000
 This application supports shop workflows, diagnostics and owner-authorized recovery. It does not defeat screen locks, decrypt user data, bypass FRP/account verification, or exploit device security. Forgotten credentials may require manufacturer-supported recovery or a factory reset that erases local data. Obtain proof of ownership and explicit consent before servicing.
 
 ## Release status
-Initial repository foundation. Before commercial launch, configure managed PostgreSQL, run migrations, add monitoring/backups, review privacy/retention obligations, and perform security testing. Do not store customer passwords, PINs, patterns, Google credentials, or device unlock secrets.
+Initial repository foundation. Before commercial launch, add rate limiting and account verification, move JWTs to secure HttpOnly cookies with CSRF protection, add audit logging and staff roles, validate all inputs, configure monitoring/backups, review privacy/retention obligations, and complete independent security testing. This initial commit is a deployment foundation, not a production-certified release. Do not store customer passwords, PINs, patterns, Google credentials, or device unlock secrets.
