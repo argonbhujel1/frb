@@ -3,3 +3,21 @@
 .linkbtn{border:0;background:none;color:#688a36;font-size:10px;font-weight:700;padding:0;text-decoration:underline;cursor:pointer}
 
 .usbpanel{background:#fff;border:1px solid #e5ebef;border-radius:11px;margin:0 0 17px;overflow:hidden}.usbhead{padding:19px 21px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f3}.usbhead small{font-size:9px;letter-spacing:1.5px;color:#8d9aab;font-weight:700}.usbhead h2{display:flex;align-items:center;gap:8px;font:700 15px Manrope;margin:6px 0}.usbhead h2 svg{color:#7d994a}.usbhead p{font-size:10px;color:#8995a4;margin:0}.usb-ready,.usb-unavailable{font-size:8px;letter-spacing:.8px;border-radius:20px;padding:7px 9px;background:#edf5e8;color:#64813a}.usb-unavailable{background:#fff1e8;color:#a66d3a}.usbbody{padding:17px 21px}.usbstatus{display:flex;align-items:center;gap:12px}.usbicon{width:43px;height:43px;border-radius:9px;background:#f0f4e9;color:#789744;display:grid;place-items:center}.usbstatus b,.usbstatus small{display:block}.usbstatus b{font-size:11px}.usbstatus small{font-size:9px;color:#8c98a7;margin-top:4px}.connected-dot,.waiting-dot{width:8px;height:8px;border-radius:50%;background:#6ebc79;margin-left:auto}.waiting-dot{background:#c6cdd4}.usbdetails{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;background:#f7f9fa;border-radius:7px;padding:12px;margin-top:14px}.usbdetails span{font-size:9px;color:#8b97a5}.usbdetails b{display:block;color:#455366;margin-top:5px;overflow-wrap:anywhere}.usbactions{display:flex;align-items:center;gap:13px;margin-top:15px}.usbbtn{width:auto;display:flex;align-items:center;gap:8px;margin:0}.refreshbtn{display:flex;align-items:center;gap:6px;border:0;background:none;color:#748293;font-size:10px;cursor:pointer}.usbmessage{font-size:9px;color:#8a96a5;margin:10px 0 0}.brandrow{border-top:1px solid #edf0f3;margin-top:15px;padding-top:13px}.brandrow>b{font-size:9px;color:#59677a}.brandrow>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.brandrow span{font-size:8px;color:#67758a;background:#f2f5f6;border:1px solid #e7ecef;padding:6px 8px;border-radius:5px}.usbnotice{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:10px;background:#f6f8fa;border-radius:6px;color:#82909f}.usbnotice svg{flex-shrink:0;margin-top:1px}.usbnotice p{font-size:9px;line-height:1.6;margin:0}@media(max-width:650px){.usbhead{align-items:flex-start;gap:10px;flex-direction:column}.usbdetails{grid-template-columns:repeat(2,1fr)}.usbactions{align-items:flex-start;flex-direction:column}.usbbtn{width:100%;justify-content:center}}
+
+
+.side button{border:0;text-align:left;width:100%;font:inherit;cursor:pointer;background:transparent}
+.side button.navactive{background:#29384b;color:#fff}
+.iosbanner{display:flex;gap:13px;align-items:flex-start;padding:16px 18px;background:#eef5e7;border:1px solid #dce9ce;border-radius:10px;margin-bottom:16px;color:#66833e}
+.iosicon{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;background:#fff}
+.iosbanner b{display:block;color:#40582a;font-size:11px;margin:2px 0 5px}
+.iosbanner p{font-size:10px;line-height:1.65;color:#657a50;margin:0}
+.ios-workspace{padding:2px 0}
+.ios-device{display:flex;align-items:center;gap:12px;padding:15px;background:#f6f8f9;border:1px solid #e9eef0;border-radius:8px;color:#789744}
+.ios-device div{flex:1}
+.ios-device b,.ios-device small{display:block}
+.ios-device b{font-size:11px;color:#405064}
+.ios-device small{font-size:9px;color:#8a96a5;margin-top:4px}
+.ios-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.ios-grid span{font-size:9px;color:#8995a4;padding:12px;background:#fafbfb;border:1px solid #edf0f2;border-radius:7px}
+.ios-grid b{display:block;color:#455366;margin-top:6px;font-size:11px}
+@media(max-width:650px){.iosbanner{padding:13px}.ios-grid{grid-template-columns:1fr}.ios-device{align-items:flex-start}}
