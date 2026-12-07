@@ -14,7 +14,19 @@ PORT = int(os.getenv("FRB_BRIDGE_PORT", "8765"))
 TOKEN = os.getenv("FRB_BRIDGE_TOKEN") or secrets.token_urlsafe(24)
 SERVICE_TYPE = "_frb._tcp.local."
 SERVICE_NAME = f"FRB-{socket.gethostname()}._frb._tcp.local."
-LOCAL_IP = socket.gethostbyname(socket.gethostname())
+def local_lan_ip():
+    # Ask the OS which interface it would use for outbound traffic; no packets are sent.
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        probe.connect(("192.0.2.1", 80))
+        return probe.getsockname()[0]
+    except OSError:
+        return socket.gethostbyname(socket.gethostname())
+    finally:
+        probe.close()
+
+
+LOCAL_IP = local_lan_ip()
 
 
 def connected_android_devices():
