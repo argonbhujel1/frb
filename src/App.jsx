@@ -71,7 +71,7 @@ function UsbConnectPanel(){
   async function connect(){
     if(!supported){setStatus("WebUSB is unavailable. Use a recent Chrome or Edge browser on HTTPS.");return;}
     setBusy(true);
-    try{const d=await navigator.usb.requestDevice({filters:[],exclusionFilters:[] , acceptAllDevices:true});setDevice(d);setStatus("USB permission granted. Descriptor inspection only.");const list=await navigator.usb.getDevices();setPermitted(list);}
+    try{const d=await navigator.usb.requestDevice({acceptAllDevices:true});setDevice(d);setStatus("USB permission granted. Descriptor inspection only.");const list=await navigator.usb.getDevices();setPermitted(list);}
     catch(e){setStatus(e.name==="NotFoundError"?"No device selected. Check the cable and USB mode.":e.message||"USB connection failed.");}
     finally{setBusy(false);}
   }
