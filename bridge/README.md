@@ -17,3 +17,12 @@ The bridge advertises _frb._tcp on TCP port 8765 by default. /health is a local 
 ## Scope
 
 This is a local discovery/diagnostic bridge, not an unlock tool. It does not bypass screen locks, Google FRP, Apple Activation Lock, or device encryption. ADB only lists devices for which USB debugging and authorization have already been configured. It does not attempt to enable debugging or change device security.
+
+
+## Smart FRB recovery request
+
+The local bridge exposes:
+- `GET /devices` — requires `Authorization: Bearer <token>`; lists ADB-visible devices and their serial/state.
+- `POST /recovery/reboot` — requires the same token and JSON body `{"confirm":true}`. It only accepts exactly one ADB-authorized device and requests `adb -s <serial> reboot recovery`.
+
+This only reboots the phone into its recovery interface. It does **not** wipe data. The owner must manually select the manufacturer's official factory-reset option on the device after reviewing the warning. The previously synced Google account may still be required after reset. The bridge is intended for a trusted local computer/network; do not forward its port to the internet.
