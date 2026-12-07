@@ -57,3 +57,7 @@ The Nearby Devices workspace explains and uses only browser capabilities that ar
 - Real nearby discovery on iPhone requires a native iOS companion app or an external local bridge/accessory that advertises devices and pairs with user consent. A normal hosted website cannot bypass iOS networking and Bluetooth privacy restrictions.
 
 \n## Native iPhone companion\n\nThe iOS source is in [ios/](ios/README.md). It uses CoreBluetooth for user-permission-based BLE discovery and Network.framework Bonjour browsing for FRB-enabled services advertising \\_frb._tcp on the same local network. It does not enumerate all nearby Wi-Fi clients. Building and installing the native app requires macOS, Xcode, and an Apple signing identity. The website cannot perform these scans from iPhone Safari.\n
+
+## Windows 11 USB bridge
+
+For local Android ADB detection on Windows 11, follow [windows/README.md](windows/README.md) and start the bridge with `windows/Start-FRB.ps1`. The bridge requires Google's official Android Platform-Tools and explicit USB debugging authorization on the phone. It reports device state only; it does not perform an automatic wipe, unlock, or account-protection bypass. A factory reset must be confirmed and completed through the manufacturer's supported recovery flow.
