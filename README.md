@@ -1,0 +1,38 @@
+# UUCC Mobile Recovery Suite
+
+A Vercel-deployable mobile repair shop platform for ownership-verified service intake, device diagnostics, repair tracking and legitimate recovery guidance.
+
+## Stack
+- React + Vite frontend
+- Python Flask API on Vercel
+- PostgreSQL (Neon) via SQLAlchemy
+- JWT-based shop authentication
+
+## Local development
+```bash
+npm install
+npm run dev
+```
+Run the API separately:
+```bash
+python -m pip install -r requirements.txt
+python -m flask --app api.index run --port 5000
+```
+
+## Vercel setup
+1. Import this repository into Vercel.
+2. Set the project root to the repository root.
+3. Build command: `npm run build`
+4. Output directory: `dist`
+5. Add environment variables:
+   - `DATABASE_URL`: PostgreSQL connection string (Neon recommended)
+   - `JWT_SECRET_KEY`: long random secret
+   - `APP_ENV`: `production`
+   - `ALLOWED_ORIGINS`: deployed frontend origin(s), comma-separated
+6. Deploy and verify `/api/health`.
+
+## Security and scope
+This application supports shop workflows, diagnostics and owner-authorized recovery. It does not defeat screen locks, decrypt user data, bypass FRP/account verification, or exploit device security. Forgotten credentials may require manufacturer-supported recovery or a factory reset that erases local data. Obtain proof of ownership and explicit consent before servicing.
+
+## Release status
+Initial repository foundation. Before commercial launch, configure managed PostgreSQL, run migrations, add monitoring/backups, review privacy/retention obligations, and perform security testing. Do not store customer passwords, PINs, patterns, Google credentials, or device unlock secrets.
