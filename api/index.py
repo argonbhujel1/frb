@@ -61,7 +61,7 @@ def health():
 def register():
     data = request.get_json(silent=True) or {}
     shop_name, email, password = [str(data.get(k, "")).strip() for k in ("shop_name", "email", "password")]
-    if not shop_name or len(shop_name) > 120 or not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email):
+    if not shop_name or len(shop_name) > 120 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         return jsonify(error="Valid shop name and email are required"), 400
     if len(password) < 12:
         return jsonify(error="Password must contain at least 12 characters"), 400
