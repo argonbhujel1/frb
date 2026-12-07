@@ -46,3 +46,11 @@ This application supports shop workflows, diagnostics and owner-authorized recov
 
 ## Release status
 Initial repository foundation. Before commercial launch, add rate limiting and account verification, move JWTs to secure HttpOnly cookies with CSRF protection, add audit logging and staff roles, validate all inputs, configure monitoring/backups, review privacy/retention obligations, and complete independent security testing. This initial commit is a deployment foundation, not a production-certified release. Do not store customer passwords, PINs, patterns, Google credentials, or device unlock secrets.
+
+
+## Nearby Wi-Fi and Bluetooth discovery
+
+The Nearby Devices workspace explains and uses only browser capabilities that are actually available:
+- iOS Safari does not expose an API for scanning nearby Wi-Fi networks, enumerating LAN clients, or Web Bluetooth device discovery.
+- On browsers that expose Web Bluetooth, the user can explicitly select a discoverable Bluetooth device through the browser permission picker. This is not a silent scan of every nearby device.
+- Real nearby discovery on iPhone requires a native iOS companion app or an external local bridge/accessory that advertises devices and pairs with user consent. A normal hosted website cannot bypass iOS networking and Bluetooth privacy restrictions.
