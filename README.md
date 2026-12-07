@@ -1,6 +1,6 @@
-# UUCC Mobile Recovery Suite
+# FRB — Field Repair Bridge
 
-A Vercel-deployable mobile repair shop platform for ownership-verified service intake, device diagnostics, repair tracking and legitimate recovery guidance.
+A browser-based mobile repair workspace with an iPhone controller interface and Android USB device discovery.
 
 ## Stack
 - React + Vite frontend
@@ -30,6 +30,12 @@ python -m flask --app api.index run --port 5000
    - `APP_ENV`: `production`
    - `ALLOWED_ORIGINS`: deployed frontend origin(s), comma-separated
 6. Deploy and verify `/api/health`.
+
+## Device connection modes
+
+- **iPhone:** Open the deployed site in Safari. iPhone mode provides the FRB dashboard and service guidance. iOS Safari does not expose WebUSB, so it cannot directly control an Android phone over USB.
+- **Android:** Open FRB on a supported desktop browser (Chrome/Edge over HTTPS) and connect an Android phone with a data-capable USB cable. The current WebUSB panel reads exposed USB descriptors only.
+- **Deeper Android diagnostics:** A separately installed local Windows/Linux bridge and compatible drivers are required. A website hosted on Vercel cannot directly access a remote computer's physical USB ports.
 
 ## USB browser connection
 
