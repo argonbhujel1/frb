@@ -32,6 +32,10 @@ export default function App() {
   const [status, setStatus] = useState("Connect an Android phone using a USB data cable.");
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
+  const [nearbyBluetooth, setNearbyBluetooth] = useState([]);
+  const [bluetoothStatus, setBluetoothStatus] = useState("Bluetooth discovery has not been started.");
+  const [bluetoothBusy, setBluetoothBusy] = useState(false);
+  const bluetoothAvailable = typeof navigator !== "undefined" && "bluetooth" in navigator;
 
   useEffect(() => {
     fetch("/api/health").then(r => setHealth(r.ok ? "Online" : "Unavailable")).catch(() => setHealth("API unavailable"));
@@ -52,6 +56,24 @@ export default function App() {
       usb.removeEventListener("disconnect", onDisconnect);
     };
   }, [supported]);
+
+  async function scanBluetooth() {
+    if (!bluetoothAvailable) {
+      setBluetoothStatus("Bluetooth scanning is not available in this browser. iPhone Safari does not expose the Web Bluetooth API.");
+      return;
+    }
+    setBluetoothBusy(true);
+    try {
+      // Web Bluetooth requires a user gesture and only returns devices the user selects.
+      const selected = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+      setNearbyBluetooth(current => current.some(item => item.id === selected.id) ? current : [...current, selected]);
+      setBluetoothStatus("A Bluetooth device was selected and added. Browser permissions limit discovery; this is not a silent scan of every nearby device.");
+    } catch (error) {
+      setBluetoothStatus(error.name === "NotFoundError" ? "No Bluetooth device selected." : (error.message || "Bluetooth discovery failed."));
+    } finally {
+      setBluetoothBusy(false);
+    }
+  }
 
   async function connect() {
     if (!supported) {
@@ -91,7 +113,7 @@ export default function App() {
       <div className="logo"><b>F</b><span><strong>FRB</strong><small>FIELD REPAIR BRIDGE</small></span></div>
       <p className="navcap">WORKSPACE</p>
       <button className={activeTab === "overview" ? "navactive" : "navitem"} onClick={() => setActiveTab("overview")}><Activity size={17}/> Overview</button>
-      <button className={activeTab === "connection" ? "navactive" : "navitem"} onClick={() => setActiveTab("connection")}><Cable size={17}/> Device connection</button>
+      <button className={activeTab === "connection" ? "navactive" : "navitem"} onClick={() => setActiveTab("connection")}><Cable size={17}/> Device connection</button>\n      <button className={activeTab === "nearby" ? "navactive" : "navitem"} onClick={() => setActiveTab("nearby")}><Wifi size={17}/> Nearby devices</button>
       <button className={activeTab === "recovery" ? "navactive" : "navitem"} onClick={() => setActiveTab("recovery")}><ShieldCheck size={17}/> Recovery guide</button>
       <div className="sidebottom"><ShieldCheck size={17}/><b>Authorized servicing</b><p>Service only devices with the owner's permission. FRB never asks for a PIN, pattern or account password.</p></div>
     </aside>
@@ -104,7 +126,30 @@ export default function App() {
 
         <div className="warning"><AlertTriangle size={19}/><div><b>Recovery and security notice</b><p>A factory reset erases local data but does not remove Google Factory Reset Protection (FRP) or Apple Activation Lock. The device owner may still need to verify their account.</p></div></div>
 
-        {activeTab !== "recovery" && <section className="usbpanel">
+        {activeTab === "nearby" && <section className="usbpanel nearby-panel">
+          <div className="usbhead"><div><small>LOCAL DEVICE DISCOVERY</small><h2><Wifi size={18}/> Nearby devices</h2><p>Discover devices only through browser-approved capabilities or a paired local bridge.</p></div><span className="usb-unavailable">LIMITED BY IOS</span></div>
+          <div className="usbbody">
+            <div className="nearby-method">
+              <div className="nearby-method-icon"><Wifi size={19}/></div>
+              <div className="nearby-method-copy"><b>Nearby Wi-Fi devices</b><small>Wi-Fi scanning is blocked for ordinary iPhone websites. Safari cannot list nearby Wi-Fi clients or scan local IP addresses.</small></div>
+              <span className="method-state">Not available</span>
+            </div>
+            <div className="nearby-method">
+              <div className="nearby-method-icon"><MonitorSmartphone size={19}/></div>
+              <div className="nearby-method-copy"><b>Nearby Bluetooth devices</b><small>{bluetoothAvailable ? "Your browser exposes Web Bluetooth. Select a device using the button below." : "iPhone Safari does not support Web Bluetooth discovery. A native iOS app or external bridge is required."}</small></div>
+              <span className="method-state">{bluetoothAvailable ? "Browser API" : "Not supported"}</span>
+            </div>
+            <div className="nearby-actions"><button className="btn usbbtn" onClick={scanBluetooth} disabled={bluetoothBusy || !bluetoothAvailable}><Wifi size={15}/>{bluetoothBusy ? "Searching…" : "Discover Bluetooth device"}</button></div>
+            <p className="usbmessage">{bluetoothStatus}</p>
+            <div className="nearby-list">
+              <b>Selected nearby devices</b>
+              {nearbyBluetooth.length ? nearbyBluetooth.map(item => <div className="nearby-device" key={item.id}><div className="nearby-device-icon"><Smartphone size={18}/></div><div><b>{item.name || "Bluetooth device"}</b><small>Bluetooth · Browser permission granted</small></div><span className="connected-dot"/></div>) : <div className="nearby-empty"><Wifi size={22}/><b>No devices selected yet</b><small>On iPhone, Bluetooth discovery requires a native app or a compatible external bridge. No fake devices are shown.</small></div>}
+            </div>
+            <div className="usbnotice"><Info size={15}/><p>Websites cannot silently scan Wi-Fi or Bluetooth surroundings. Bluetooth device selection, where supported, requires a user gesture and permission. To show real nearby Android devices on iPhone, the next step is a native iOS companion app or a local network bridge that explicitly advertises/pairs devices.</p></div>
+          </div>
+        </section>}
+
+        {activeTab !== "recovery" && activeTab !== "nearby" && <section className="usbpanel">
           <div className="usbhead"><div><small>DEVICE CONNECTION</small><h2>{isIOS ? <Wifi size={18}/> : <Usb size={18}/>} {isIOS ? "iPhone wireless workspace" : "Android USB connection"}</h2><p>{isIOS ? "FRB is running in your iPhone browser." : "Connect an Android phone to this computer using a USB data cable."}</p></div><span className={isIOS ? "usb-ready" : supported ? "usb-ready" : "usb-unavailable"}>{isIOS ? "IPHONE MODE" : supported ? "WEBUSB AVAILABLE" : "WEBUSB UNAVAILABLE"}</span></div>
           <div className="usbbody">
             {isIOS ? <div className="ios-workspace">
@@ -128,7 +173,7 @@ export default function App() {
           </div>
         </section>}
 
-        {activeTab === "recovery" ? <div className="panel guide"><div className="paneltitle"><div><h2>Safe recovery guide</h2><p>Owner-authorized recovery only</p></div></div><ul><li>Confirm device ownership and obtain explicit permission before servicing.</li><li>Back up data where possible. A factory reset permanently erases local user data.</li><li>Use the manufacturer's official recovery instructions for the exact model.</li><li>After reset, the previously synced Google account may be required by FRP.</li><li>Never attempt to bypass screen security, FRP or Activation Lock.</li></ul></div> : <div className="panel guide"><div className="paneltitle"><div><h2>Getting started</h2><p>{isIOS ? "Using iPhone as your FRB control screen" : "Prepare an Android phone for USB diagnostics"}</p></div></div><ul>{isIOS ? <><li>Keep this FRB page open in Safari as your repair dashboard.</li><li>For Android diagnostics, connect the Android phone to a Windows or Linux computer.</li><li>Run a compatible FRB local bridge on that computer and connect it to the same network.</li><li>Use only owner-authorized diagnostics and official recovery options.</li></> : <><li>Use a USB cable that supports data, not charging only.</li><li>Use Chrome or Edge on HTTPS and approve the browser's USB permission prompt.</li><li>Some recovery and bootloader modes are not exposed through WebUSB.</li><li>For deeper diagnostics, a separate local USB bridge and compatible drivers may be required.</li></>}</ul></div>}
+        {activeTab === "recovery" ? <div className="panel guide"><div className="paneltitle"><div><h2>Safe recovery guide</h2><p>Owner-authorized recovery only</p></div></div><ul><li>Confirm device ownership and obtain explicit permission before servicing.</li><li>Back up data where possible. A factory reset permanently erases local user data.</li><li>Use the manufacturer's official recovery instructions for the exact model.</li><li>After reset, the previously synced Google account may be required by FRP.</li><li>Never attempt to bypass screen security, FRP or Activation Lock.</li></ul></div> : activeTab === "nearby" ? <div className="panel guide"><div className="paneltitle"><div><h2>How nearby discovery works</h2><p>iPhone browser security restrictions</p></div></div><ul><li>Wi-Fi: iOS Safari does not let websites enumerate nearby access points or devices on the LAN.</li><li>Bluetooth: iOS Safari does not currently expose Web Bluetooth scanning.</li><li>Real iPhone-based discovery needs a native iOS companion app or an external device/bridge with explicit pairing.</li><li>FRB will only display devices that actually pair or report themselves; it will not invent nearby device entries.</li></ul></div> : <div className="panel guide"><div className="paneltitle"><div><h2>Getting started</h2><p>{isIOS ? "Using iPhone as your FRB control screen" : "Prepare an Android phone for USB diagnostics"}</p></div></div><ul>{isIOS ? <><li>Keep this FRB page open in Safari as your repair dashboard.</li><li>For Android diagnostics, connect the Android phone to a Windows or Linux computer.</li><li>Run a compatible FRB local bridge on that computer and connect it to the same network.</li><li>Use only owner-authorized diagnostics and official recovery options.</li></> : <><li>Use a USB cable that supports data, not charging only.</li><li>Use Chrome or Edge on HTTPS and approve the browser's USB permission prompt.</li><li>Some recovery and bootloader modes are not exposed through WebUSB.</li><li>For deeper diagnostics, a separate local USB bridge and compatible drivers may be required.</li></>}</ul></div>}
 
         <footer>FRB · FIELD REPAIR BRIDGE · OWNER-AUTHORIZED SERVICE</footer>
       </section>
