@@ -113,7 +113,8 @@ export default function App() {
       <div className="logo"><b>F</b><span><strong>FRB</strong><small>FIELD REPAIR BRIDGE</small></span></div>
       <p className="navcap">WORKSPACE</p>
       <button className={activeTab === "overview" ? "navactive" : "navitem"} onClick={() => setActiveTab("overview")}><Activity size={17}/> Overview</button>
-      <button className={activeTab === "connection" ? "navactive" : "navitem"} onClick={() => setActiveTab("connection")}><Cable size={17}/> Device connection</button>\n      <button className={activeTab === "nearby" ? "navactive" : "navitem"} onClick={() => setActiveTab("nearby")}><Wifi size={17}/> Nearby devices</button>
+      <button className={activeTab === "connection" ? "navactive" : "navitem"} onClick={() => setActiveTab("connection")}><Cable size={17}/> Device connection</button>
+      <button className={activeTab === "nearby" ? "navactive" : "navitem"} onClick={() => setActiveTab("nearby")}><Wifi size={17}/> Nearby devices</button>
       <button className={activeTab === "recovery" ? "navactive" : "navitem"} onClick={() => setActiveTab("recovery")}><ShieldCheck size={17}/> Recovery guide</button>
       <div className="sidebottom"><ShieldCheck size={17}/><b>Authorized servicing</b><p>Service only devices with the owner's permission. FRB never asks for a PIN, pattern or account password.</p></div>
     </aside>
