@@ -24,12 +24,12 @@ python -m flask --app api.index run --port 5000
 2. Set the project root to the repository root.
 3. Build command: `npm run build`
 4. Output directory: `dist`
-5. Apply `migrations/001_initial.sql` to your Neon database using the Neon SQL Editor before enabling production mode.\n6. Add environment variables:
+5. Apply `migrations/001_initial.sql` to your Neon database using the Neon SQL Editor before enabling production mode.\n7. Add environment variables:
    - `DATABASE_URL`: PostgreSQL connection string (Neon recommended)
    - `JWT_SECRET_KEY`: long random secret
    - `APP_ENV`: `production`
    - `ALLOWED_ORIGINS`: deployed frontend origin(s), comma-separated
-6. Deploy and verify `/api/health`.
+8. Deploy and verify `/api/health`.
 
 ## Device connection modes
 
@@ -54,3 +54,5 @@ The Nearby Devices workspace explains and uses only browser capabilities that ar
 - iOS Safari does not expose an API for scanning nearby Wi-Fi networks, enumerating LAN clients, or Web Bluetooth device discovery.
 - On browsers that expose Web Bluetooth, the user can explicitly select a discoverable Bluetooth device through the browser permission picker. This is not a silent scan of every nearby device.
 - Real nearby discovery on iPhone requires a native iOS companion app or an external local bridge/accessory that advertises devices and pairs with user consent. A normal hosted website cannot bypass iOS networking and Bluetooth privacy restrictions.
+
+\n## Native iPhone companion\n\nThe iOS source is in [ios/](ios/README.md). It uses CoreBluetooth for user-permission-based BLE discovery and Network.framework Bonjour browsing for FRB-enabled services advertising \\_frb._tcp on the same local network. It does not enumerate all nearby Wi-Fi clients. Building and installing the native app requires macOS, Xcode, and an Apple signing identity. The website cannot perform these scans from iPhone Safari.\n
