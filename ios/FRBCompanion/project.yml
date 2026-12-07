@@ -1,0 +1,22 @@
+name: FRBCompanion
+options:
+  bundleIdPrefix: com.uucc.frb
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  FRBCompanion:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        excludes:
+          - project.yml
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.uucc.frb.companion
+        PRODUCT_NAME: FRB Companion
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
