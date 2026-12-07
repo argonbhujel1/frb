@@ -46,7 +46,7 @@ export default function App() {
     }
     setBusy(true);
     try {
-      const selected = await navigator.usb.requestDevice({ acceptAllDevices: true });
+      const selected = await navigator.usb.requestDevice({ filters: [{}] });
       setDevice(selected);
       setStatus("Browser permission granted. Only USB descriptor information is displayed.");
     } catch (error) {
